@@ -14,6 +14,9 @@ for (const { label, formats, gaps } of sectionsFor(britishColumbia, { query: 'ar
 The records use PlateForge's vocabulary (region, family, period, format, gap), so an app showing licence plates and
 street signs can list both the same way. `fields` names the editable parts of each sign, `examples` fills them.
 
+`sheetmetalsigns/bc` has the same catalogue and functions with British Columbia's designs alone, for a page that
+shows no other place: 93 KB compressed, against 129 KB for every city.
+
 Stop, warning, construction and other traffic signs are in [their own catalogue](british-columbia-road-signs.md).
 
 ## Adding a sign
@@ -50,6 +53,8 @@ dark, theirs alone red, ours alone blue).
 
 - **Overlap** is shared ink over all ink, with nothing moved. A letter 3 mm out of place costs a lot.
 - **Letters** scores each letter after moving it, never resizing it, onto its counterpart. That is the likeness of the shapes.
+
+Both are in the catalogue too, as each design's `match`.
 
 | Design | Compared with | Overlap | Letters | Worst letter | Note |
 | --- | --- | --- | --- | --- | --- |

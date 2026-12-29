@@ -165,6 +165,18 @@ const formats: SignFormat[] = [
     fields: [second('Nuučaan̓uɫ name')], examples: [{ name: 'Peninsula Road', name2: 'y̓učkw̓anim t̓ašii' }] },
 ]
 
+// From `npm run overlay`: shared ink over all ink, then the same letter by letter.
+const measured: Record<string, readonly [overlap: number, letters: number]> = {
+  'bc-ministry': [.31,.82], 'bc-ministry-overhead': [.79,.89], 'bc-ministry-directions': [.82,.87],
+  'bc-ministry-ahead': [.83,.89], 'bc-ministry-ahead-directions': [.75,.88], 'bc-structure': [.83,.94],
+  'bc-river': [.72,.93], kelowna: [.57,.89], 'kelowna-oversize': [.73,.88],
+  'kelowna-advance': [.75,.88], 'kelowna-overhead': [.72,.79], 'view-royal': [.54,.76],
+  'view-royal-private': [.61,.76], surrey: [.54,.8], 'ubc-okanagan': [.46,.81],
+  vancouver: [.39,.8], 'vancouver-capitals': [.49,.78], kamloops: [.33,.71],
+  'richmond-bc': [.59,.75], 'north-vancouver-district': [.49,.81], victoria: [.51,.7],
+  'ubc-vancouver': [.39,.77],
+}
+
 export const britishColumbia: SignRegion = {
   id: 'british-columbia', name: 'British Columbia', code: 'BC', country: 'ca',
   families: [
@@ -174,7 +186,10 @@ export const britishColumbia: SignRegion = {
     { id: 'interior', label: 'Interior and north' },
     { id: 'languages', label: 'Indigenous-language names', summary: 'Names belong to their nations. Copy them whole from the source, never re-spell or capitalise them, and ask before making a sign.' },
   ],
-  formats,
+  formats: formats.map(f => {
+    const [overlap, letters] = measured[f.id] ?? []
+    return overlap === undefined || letters === undefined ? f : { ...f, match: { overlap, letters } }
+  }),
   gaps: [
     { id: 'route-shields', label: 'Route shields', family: 'provincial', note: 'Provincial, Trans-Canada, Crowsnest and Yellowhead markers are documented. They are not name signs.', sources: [guide] },
     { id: 'burnaby', label: 'Burnaby', family: 'mainland', note: 'Described in text as white on green; no usable photograph was found.', sources: [source('City of Burnaby','https://www.burnaby.ca/services-and-payments/roads-and-traffic/maintenance-requests/street-signs-and-markings')] },

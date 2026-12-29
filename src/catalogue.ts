@@ -27,6 +27,8 @@ export type SignFormat = {
   period?: Period
   /** Years of the photographs used, which date the photograph and not the design. */
   observed?: readonly number[]
+  /** Shared ink over all ink against the reference, 0 to 1: as placed, and letter by letter. Left out where nothing could be overlaid. */
+  match?: { overlap: number; letters: number }
   /** What is estimated, substituted or unknown. */
   limitations: string
   references: readonly Source[]

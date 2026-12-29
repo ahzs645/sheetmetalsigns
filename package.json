@@ -9,6 +9,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./bc": {
+      "types": "./dist/british-columbia.d.ts",
+      "import": "./dist/british-columbia.js"
+    },
     "./roads": {
       "types": "./dist/roads.d.ts",
       "import": "./dist/roads.js"

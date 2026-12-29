@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { britishColumbia, formatFor, formatPeriod, inOrder, letteringFor, measure, sectionsFor, styleFor, styles, toSVG } from '../src/index.ts'
+import * as only from '../src/british-columbia.ts'
 import { lettering, sign as draw } from '../src/kit.ts'
 import { capital, guide } from '../src/guide.ts'
 import { highway } from '../src/highway.ts'
@@ -20,6 +21,18 @@ describe('the British Columbia catalogue', () => {
     }
     const ids = formats.map(f => f.id)
     for (const gap of gaps) expect(ids).not.toContain(gap.id)
+  })
+
+  it('draws the same from the entry that carries British Columbia alone', () => {
+    expect(only.britishColumbia).toBe(britishColumbia)
+    for (const f of formats) for (const sign of f.examples) expect(only.toSVG(f.id,sign),f.id).toBe(toSVG(f.id,sign))
+  })
+
+  it('carries the overlap scores the docs list', () => {
+    const table = readFileSync(new URL('../docs/british-columbia.md',import.meta.url),'utf8')
+    const rows = [...table.matchAll(/^\| `([\w-]+)` \| \w+ \| ([\d.]+) \| ([\d.]+) \|/gm)]
+    expect(rows.map(([,id,overlap,letters]) => [id,+overlap,+letters]).sort())
+      .toEqual(formats.filter(f => f.match).map(f => [f.id,f.match.overlap,f.match.letters]).sort())
   })
 
   it('shows every field a design offers', () => {
