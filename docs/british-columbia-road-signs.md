@@ -13,7 +13,7 @@ roadSignSVG(sign, { number: '80' })
 for (const { label, signs, gaps } of roadSections) console.log(label, signs.length, gaps)
 ```
 
-It is a separate entry because the data is about a megabyte, 320 KB compressed. In the maker, open `roads.html`: search by
+It is a separate entry because the data is about a megabyte, 290 KB compressed. In the maker, open `roads.html`: search by
 number, title or wording, fill in the fields and download SVG or PNG. `roads.html#R-001-u` opens one sign and
 `?section=warning` one section.
 
@@ -48,25 +48,26 @@ Overlap is shared ink of the same colour over all the ink on either side, with n
 
 | Section | Signs | Lowest tenth | Median | Highest tenth |
 | --- | --- | --- | --- | --- |
-| Regulatory | 267 | 0.60 | 0.74 | 0.91 |
-| Warning | 179 | 0.63 | 0.83 | 0.94 |
-| Construction | 226 | 0.69 | 0.92 | 0.96 |
+| Regulatory | 267 | 0.58 | 0.73 | 0.90 |
+| Warning | 179 | 0.57 | 0.81 | 0.94 |
+| Construction | 226 | 0.67 | 0.92 | 0.96 |
 | Guide | 97 | 0.50 | 0.73 | 0.88 |
-| Information | 192 | 0.53 | 0.73 | 0.86 |
+| Information | 192 | 0.52 | 0.73 | 0.86 |
 | Service and attraction | 120 | 0.44 | 0.59 | 0.77 |
-| Parking and stopping | 46 | 0.65 | 0.79 | 0.85 |
-| Pedestrian and school | 49 | 0.54 | 0.75 | 0.84 |
-| Bicycle | 69 | 0.53 | 0.72 | 0.87 |
-| Roundabout | 11 | 0.67 | 0.92 | 0.97 |
-| Commercial vehicle | 6 | 0.81 | 0.83 | 0.92 |
+| Parking and stopping | 46 | 0.69 | 0.77 | 0.85 |
+| Pedestrian and school | 49 | 0.54 | 0.73 | 0.83 |
+| Bicycle | 69 | 0.51 | 0.68 | 0.87 |
+| Roundabout | 11 | 0.63 | 0.92 | 0.94 |
+| Commercial vehicle | 6 | 0.83 | 0.86 | 0.92 |
 | Circle routes | 21 | 0.33 | 0.42 | 0.50 |
-| Wine routes | 12 | 0.50 | 0.56 | 0.75 |
-| All | 1295 | 0.52 | 0.75 | 0.94 |
+| Wine routes | 12 | 0.44 | 0.50 | 0.68 |
+| All | 1295 | 0.52 | 0.74 | 0.94 |
 
 Reading the low scores:
 
 - A tab is mostly thin lettering, so slightly lighter strokes or a letter a few millimetres off cost a lot. Circle routes, small
   pictures with bold lettering, score 0.42 though they read the same.
+- The catalogue's pictures have a hairline round them that is not part of the sign. It is left out here and counts as a miss.
 - A hollow field counts as a miss where it is drawn solid, as on every distance tab.
 - A stand-in pictogram shares little ink with the one it replaces: most of the service signs.
 
@@ -92,7 +93,7 @@ The files in `src/roads/` are the source. They were measured once by scripts tha
 Edit a sign there and run `npm run overlay:roads -- --sheet <number>` to see it beside the original:
 
 ```ts
-{ id: 'C-024', layers: [[0, 37.8, 'orange'], [12.4, 0, 'black'], [27.6, 14.2, 'orange']],  // [inset, corner radius, colour]
+{ id: 'C-024', layers: [[0, 37.8, 'orange'], [12.4, 29.4, 'black'], [27.6, 14.2, 'orange']],  // [inset, corner radius, colour]
   items: [
     { t: '88', f: 'gothic-em', cap: 206, x: 94.3, y: 413.7, k: 'black', v: 'number' },     // wording; v makes it a field
     { t: 'km', f: 'gothic-em', cap: 95.1, x: 182.2, y: 539, k: 'black', tr: -0.01 } ] }    // tr spaces the letters
