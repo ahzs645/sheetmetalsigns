@@ -13,11 +13,24 @@ roadSignSVG(sign, { number: '80' })
 for (const { label, signs, gaps } of roadSections) console.log(label, signs.length, gaps)
 ```
 
-It is a separate entry because the data is about a megabyte, 290 KB compressed. In the maker, open `roads.html`: search by
+It is a separate entry because the data is about half a megabyte. In the maker, open `roads.html`: search by
 number, title or wording, fill in the fields and download SVG or PNG. `roads.html#R-001-u` opens one sign and
 `?section=warning` one section.
 
 **These are pictures, not fabrication drawings.** Do not make a sign for a road from them.
+
+## What signs share
+
+A sign is a standard blank in its colours, with parts and lettering on it. Anything two signs share is named, not drawn again:
+
+- **Blanks**, in `src/roadBlanks.ts`: 29 of them, each with its corner radius and where its border stands. A border's corners
+  share the blank's centres, so the band is even all the way round.
+- **Signs on signs.** 46 signs show another: the school sign on `PS-001-xxx` is `PS-001`, made smaller.
+- **Parts**, in `src/roadParts.ts`: 51 plain shapes, such as bends, forks, lozenges and tracks, and five kinds of arrow. Twenty
+  outlines that only one sign has stay with that sign.
+- **Pictograms**, in `src/roadSymbols.ts`.
+- **Lettering**: one table of letter spacing for each face, in `src/roadSpacing.ts`. Lines of about the same size on a sign share a
+  height and a face where the catalogue's do. Of the 928 signs with lettering, 783 use one face and 113 use two.
 
 ## What was measured and what was not
 
@@ -31,8 +44,8 @@ repository and its pictograms were not traced.
   knife, tent, ferry and light aircraft. They stand in for the ministry's, so the 270 or so signs that carry one differ from the
   originals: the walking figure is the US one, a truck may have another cab. `roadSymbols(sign)` names each and its source.
 - **Lettering:** Highway Gothic from the public-domain US chart, or our own Guide alphabet where the ministry uses Clearview,
-  a licensed typeface. Each line takes the nearest of ten faces, widened or narrowed to the measured length. The ministry's
-  strokes are often a little heavier.
+  a licensed typeface. Each group of lines takes the nearest of ten faces, spaced to the measured length but never stretched. The
+  ministry's strokes are often a little heavier.
 - **Fields:** letters the catalogue shows hollow, for a speed, a distance or a name to be filled in, are drawn solid and can be
   replaced. Other wording is centred where the example stood and is not checked for fit.
 
@@ -48,30 +61,34 @@ Overlap is shared ink of the same colour over all the ink on either side, with n
 
 | Section | Signs | Lowest tenth | Median | Highest tenth |
 | --- | --- | --- | --- | --- |
-| Regulatory | 267 | 0.58 | 0.73 | 0.90 |
-| Warning | 179 | 0.57 | 0.81 | 0.94 |
-| Construction | 226 | 0.67 | 0.92 | 0.96 |
-| Guide | 97 | 0.50 | 0.73 | 0.88 |
-| Information | 192 | 0.52 | 0.73 | 0.86 |
-| Service and attraction | 120 | 0.44 | 0.59 | 0.77 |
-| Parking and stopping | 46 | 0.69 | 0.77 | 0.85 |
-| Pedestrian and school | 49 | 0.54 | 0.73 | 0.83 |
-| Bicycle | 69 | 0.51 | 0.68 | 0.87 |
-| Roundabout | 11 | 0.63 | 0.92 | 0.94 |
-| Commercial vehicle | 6 | 0.83 | 0.86 | 0.92 |
-| Circle routes | 21 | 0.33 | 0.42 | 0.50 |
-| Wine routes | 12 | 0.44 | 0.50 | 0.68 |
-| All | 1295 | 0.52 | 0.74 | 0.94 |
+| Regulatory | 267 | 0.52 | 0.67 | 0.85 |
+| Warning | 179 | 0.50 | 0.80 | 0.93 |
+| Construction | 226 | 0.61 | 0.89 | 0.94 |
+| Guide | 97 | 0.43 | 0.63 | 0.79 |
+| Information | 192 | 0.44 | 0.63 | 0.79 |
+| Service and attraction | 120 | 0.40 | 0.52 | 0.67 |
+| Parking and stopping | 46 | 0.62 | 0.73 | 0.79 |
+| Pedestrian and school | 49 | 0.50 | 0.66 | 0.74 |
+| Bicycle | 69 | 0.40 | 0.65 | 0.80 |
+| Roundabout | 11 | 0.62 | 0.79 | 0.90 |
+| Commercial vehicle | 6 | 0.70 | 0.73 | 0.79 |
+| Circle routes | 21 | 0.33 | 0.40 | 0.49 |
+| Wine routes | 12 | 0.36 | 0.40 | 0.58 |
+| All | 1295 | 0.45 | 0.67 | 0.92 |
+
+An earlier version scored a median of 0.74. It moved single letters, stretched lines and traced outlines, sign by sign, to follow
+each picture, so the same thing came out differently from one sign to the next. Standard blanks, whole faces and shared parts give up
+some of that score for signs that are consistent.
 
 Reading the low scores:
 
 - A tab is mostly thin lettering, so slightly lighter strokes or a letter a few millimetres off cost a lot. Circle routes, small
-  pictures with bold lettering, score 0.42 though they read the same.
+  pictures with bold lettering, score 0.40 though they read the same.
 - The catalogue's pictures have a hairline round them that is not part of the sign. It is left out here and counts as a miss.
 - A hollow field counts as a miss where it is drawn solid, as on every distance tab.
 - A stand-in pictogram shares little ink with the one it replaces: most of the service signs.
 
-Signs of arrows and geometry often pass 0.95. The drawings were also compared with their pictures by eye, on contact sheets, and the
+Signs of arrows and geometry often pass 0.90. The drawings were also compared with their pictures by eye, on contact sheets, and the
 wording read through, so a small slip may remain. The score of each is `overlap` on the sign.
 
 ## Not drawn
@@ -89,14 +106,17 @@ fill the largest group.
 
 ## Correcting a sign
 
-The files in `src/roads/` are the source. They were measured once by scripts that are not kept, then corrected by hand.
+The files in `src/roads/` are the source. They were measured by scripts that are not kept.
 Edit a sign there and run `npm run overlay:roads -- --sheet <number>` to see it beside the original:
 
 ```ts
-{ id: 'C-024', layers: [[0, 37.8, 'orange'], [12.4, 29.4, 'black'], [27.6, 14.2, 'orange']],  // [inset, corner radius, colour]
+{ id: 'C-024', blank: 'plate', colors: ['orange', 'black'], width: 600, height: 600,        // field, then border
   items: [
-    { t: '88', f: 'gothic-em', cap: 206, x: 94.3, y: 413.7, k: 'black', v: 'number' },     // wording; v makes it a field
-    { t: 'km', f: 'gothic-em', cap: 95.1, x: 182.2, y: 539, k: 'black', tr: -0.01 } ] }    // tr spaces the letters
+    { t: 'FOR', f: 'gothic-em', cap: 96.5, y: 156.8, k: 'black', tr: 0.1 },                 // tr spaces the letters
+    { t: '88', f: 'gothic-em', cap: 203, y: 413.7, k: 'black', tr: 0.03, v: 'number' },     // v makes it a field
+    { t: 'km', f: 'gothic-em', cap: 96.5, y: 541.2, k: 'black', tr: 0.1 } ] }
 ```
 
-Lengths are millimetres from the top left. Bars, discs, outlines and pictograms go in `items` too; `src/road.ts` describes each.
+A sign on a sign is `{ sign: 'PS-001', at: [x, y, width] }`, where `x` and `y` are its middle.
+
+Lengths are millimetres from the top left. Arrows, rings, panels, parts and pictograms go in `items` too; `src/road.ts` describes each.
