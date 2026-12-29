@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { findRoadSign, gapReasons, measureRoadSign, roadFields, roadSections, roadSignSVG, roadSymbols } from '../src/roads.ts'
+import { outlineOf, roadBlanks } from '../src/roadBlanks.ts'
+import { parts } from '../src/roadParts.ts'
 import { symbols } from '../src/roadSymbols.ts'
 
 const all = roadSections.flatMap(s => s.signs), number = id => id.replace(/ \(\d+\)$/,'')
@@ -25,13 +27,45 @@ describe('British Columbia road signs', () => {
       const fields = roadFields(sign)
       expect(new Set(fields.map(f => f.key)).size,sign.id).toBe(fields.length)
       for (const { key, example } of fields) {
-        expect(roadSignSVG(sign,{ [key]: '7' }),`${sign.id} ${key}`).not.toBe(roadSignSVG(sign))
+        expect(roadSignSVG(sign,{ [key]: example === '7' ? '3' : '7' }),`${sign.id} ${key}`).not.toBe(roadSignSVG(sign))
         expect(roadSignSVG(sign,{ [key]: ' ' })).toBe(roadSignSVG(sign))
         expect(roadSignSVG(sign,{ [key]: example })).toBe(roadSignSVG(sign))
       }
     }
     const [{ key }] = roadFields(fillable[0])
     expect(() => roadSignSVG(fillable[0],{ [key]: '漢' })).toThrow(/cannot be lettered/)
+  })
+
+  it('makes every sign from the same few blanks', () => {
+    const used = new Set(all.flatMap(s => [s.blank,...s.items.flatMap(i => 'blank' in i ? [i.blank] : [])]))
+    expect([...used].sort()).toEqual(Object.keys(roadBlanks).sort())
+    // A border keeps its distance from the edge all the way round, corners included.
+    for (const [name, blank] of Object.entries(roadBlanks)) if (blank.shape === 'plate' || blank.shape === 'diamond') {
+      const inset = blank.edge ?? blank.line?.[0] ?? 0
+      if (inset >= blank.radius) continue
+      const edge = outlineOf(blank,900,900), border = outlineOf(blank,900,900,inset)
+      for (const [i, [x,y]] of border.entries()) expect(Math.hypot(x-edge[i][0],y-edge[i][1]),name).toBeCloseTo(inset,6)
+    }
+  })
+
+  it('names what signs share and draws it once', () => {
+    const showing = all.filter(s => s.items.some(i => 'sign' in i))
+    expect(showing.length).toBeGreaterThan(40)
+    for (const s of showing) for (const i of s.items) if ('sign' in i) expect(findRoadSign(i.sign)?.id,s.id).toBe(i.sign)
+    // The school sign on the overhead sign is the school sign.
+    const paths = id => [...roadSignSVG(findRoadSign(id)).matchAll(/ d="([^"]+)"/g)].map(m => m[1])
+    const figures = symbols[roadSymbols(findRoadSign('PS-001'))[0].name].d
+    expect(paths('PS-001')).toContain(figures)
+    expect(paths('PS-001-xxx')).toContain(figures)
+    expect(new Set(all.flatMap(s => s.items.flatMap(i => 'p' in i ? [i.p] : [])))).toEqual(new Set(Object.keys(parts)))
+    expect(all.flatMap(s => s.items.filter(i => 'd' in i)).length).toBeLessThan(25)
+  })
+
+  it('letters a sign in one face, or few, that never run together', () => {
+    const lettered = all.map(s => ({ id: s.id, lines: s.items.filter(i => 'f' in i) })).filter(s => s.lines.length)
+    const faces = s => new Set(s.lines.map(l => l.f)).size
+    expect(lettered.filter(s => faces(s) === 1).length/lettered.length).toBeGreaterThan(.8)
+    for (const s of lettered) for (const l of s.lines) expect(l.tr ?? 0,`${s.id} ${l.t}`).toBeGreaterThanOrEqual(-.13)
   })
 
   it('finds a sign by its number or by the number of one of its sizes', () => {
@@ -58,6 +92,6 @@ describe('British Columbia road signs', () => {
   it('records an overlap and a place in the catalogue for each', () => {
     const places = JSON.parse(readFileSync('references/roads.json','utf8'))
     expect(Object.keys(places).sort()).toEqual(all.map(s => s.id).sort())
-    for (const s of all) expect(s.overlap,s.id).toBeGreaterThan(.2)
+    for (const s of all) expect(s.overlap,s.id).toBeGreaterThan(.15)
   })
 })

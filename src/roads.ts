@@ -59,25 +59,31 @@ export const roadSections: readonly RoadSection[] = [
   section('wine','Wine routes','wine_route',wine,true),
 ]
 
+const all = roadSections.flatMap(s => s.signs), numbered = new Map(all.map(s => [s.id,s]))
+
 /** Finds a sign by its own number, or by the number of any of its sizes. */
 export function findRoadSign(number: string): RoadSign | undefined {
-  const all = roadSections.flatMap(s => s.signs)
-  return all.find(s => s.id === number) ?? all.find(s => s.sizes.some(([code]) => code === number))
+  return numbered.get(number) ?? all.find(s => s.sizes.some(([code]) => code === number))
 }
 
 /** The parts to fill in, with the catalogue's example for each. */
 export function roadFields(sign: RoadSign): { key: string; example: string }[] {
-  return sign.items.flatMap(i => 'f' in i && i.v ? [{ key: i.v, example: i.t }] : [])
+  return sign.items.flatMap(i => {
+    if (!('v' in i) || !i.v) return []
+    const line = 'sign' in i ? findRoadSign(i.sign)!.items.find(j => 'f' in j) : i
+    return line && 'f' in line ? [{ key: i.v, example: line.t }] : []
+  })
 }
 
 /** Where a sign's pictograms come from: the US public-domain books, or drawn for this library. */
 export function roadSymbols(sign: RoadSign): { name: string; from: string }[] {
-  return [...new Set(sign.items.flatMap(i => 's' in i ? [i.s] : []))].map(name => ({ name, from: symbols[name].from }))
+  const names = (s: RoadSign): string[] => s.items.flatMap(i => 's' in i ? [i.s] : 'sign' in i ? names(findRoadSign(i.sign)!) : [])
+  return [...new Set(names(sign))].map(name => ({ name, from: symbols[name].from }))
 }
 
 export type RoadValues = Record<string, string>
-export const measureRoadSign = (sign: RoadSign, values?: RoadValues) => dimensions(roadSign(sign,values))
-export const roadSignSVG = (sign: RoadSign, values?: RoadValues) => svg(roadSign(sign,values))
+export const measureRoadSign = (sign: RoadSign, values?: RoadValues) => dimensions(roadSign(sign,values,findRoadSign))
+export const roadSignSVG = (sign: RoadSign, values?: RoadValues) => svg(roadSign(sign,values,findRoadSign))
 export function drawRoadSign(ctx: Context, sign: RoadSign, size: Size, values?: RoadValues) {
-  paint(ctx,roadSign(sign,values),size)
+  paint(ctx,roadSign(sign,values,findRoadSign),size)
 }
