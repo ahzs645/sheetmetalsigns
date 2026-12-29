@@ -40,6 +40,8 @@ not a citywide standard. Set `block` to a marker such as `#0` or leave it blank.
 [British Columbia](docs/british-columbia.md) has a catalogue: 33 provincial, city and Indigenous-language
 name signs drawn as data, each with its sources, its limits and, where possible, an overlap score against the original.
 Choose the region in the maker or add `?region=british-columbia` to its address.
+[British Columbia's road signs](docs/british-columbia-road-signs.md) are in `sheetmetalsigns/roads`: 1,295 drawings from the
+ministry's standard catalogue, with editable numbers and names, each scored against its original. The maker has them at `roads.html`.
 `vancouver` is now the black blade in photographs from 2011 to 2025; the earlier imagined design is `vancouver-blue`.
 
 The regional examples include [Brisbane's CBD blade](https://docs.brisbane.qld.gov.au/standard-drawings/v23-City-Plan/3000-series-Traffic-management/BSD-3102-C-Street-name-plate-setout-sign-code-G5-2.pdf),

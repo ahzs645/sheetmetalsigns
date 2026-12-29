@@ -9,6 +9,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./roads": {
+      "types": "./dist/roads.d.ts",
+      "import": "./dist/roads.js"
+    },
     "./fonts/*": "./fonts/*"
   },
   "scripts": {
@@ -18,6 +22,7 @@
     "demo": "npm run build && python3 -m http.server 8000 --bind 127.0.0.1",
     "maker": "npm run build && vite build maker --base ./ && cp -R fonts LICENSE maker/dist/",
     "overlay": "npm run build && node scripts/overlay.mjs",
+    "overlay:roads": "npm run build && node scripts/road-overlay.mjs",
     "preview": "npm run maker && node scripts/preview.mjs"
   },
   "devDependencies": {

@@ -14,6 +14,8 @@ for (const { label, formats, gaps } of sectionsFor(britishColumbia, { query: 'ar
 The records use PlateForge's vocabulary (region, family, period, format, gap), so an app showing licence plates and
 street signs can list both the same way. `fields` names the editable parts of each sign, `examples` fills them.
 
+Stop, warning, construction and other traffic signs are in [their own catalogue](british-columbia-road-signs.md).
+
 ## Adding a sign
 
 Flat signs are data. `src/kit.ts` holds one renderer; `src/bc.ts` and `src/bcTowns.ts` hold the designs:
@@ -35,7 +37,7 @@ narrows them. Add the design to `src/names.ts` and the catalogue; the maker and 
 - **Guide** (`src/guide.ts`, `scripts/guide.py`): the ministry and several cities use Clearview, a licensed typeface that
   is not bundled. This is our own drawing, placed from measurements of the ministry's artwork, in four widths. The
   letters `ABCDEHMPRW acdefghilmnoprstvxy` were measured. The other letters and the figures follow them and are guesses.
-- **Highway Gothic** (`src/highway.ts`, `scripts/highway.py`): Series B, C and D from the public-domain US chart.
+- **Highway Gothic** (`src/highway.ts`, `scripts/highway.py`): Series B to F from the public-domain US chart.
 - **Arimo, Tinos, Overpass, Noto Sans**: stand-ins for Helvetica, Times and others. Noto Sans has the letters and marks of
   the Salish and Nuučaan̓uɫ names, which are drawn exactly as typed. Recipes keep those lines out of capitals.
 
