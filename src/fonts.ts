@@ -4,10 +4,12 @@ import type { Context } from './drawing.js'
 export type Font = { family: string; weight: number; file: string }
 export type FontOptions = { base: string | URL; fontSet?: FontFaceSet }
 type Face = 'Archivo Narrow' | 'Barlow' | 'Barlow Condensed' | 'Cabin' | 'Gothic A1' | 'Libre Baskerville' |
-  'DINish' | 'Overpass' | 'Tinos' | 'Japanese' | 'Chinese' | 'Cinzel' | 'Stardos Stencil' | 'Bengali' | 'Roboto Slab'
+  'DINish' | 'Overpass' | 'Tinos' | 'Japanese' | 'Chinese' | 'Cinzel' | 'Stardos Stencil' | 'Bengali' | 'Roboto Slab' |
+  'Noto Sans' | 'Arimo' | 'Arimo Medium' | 'Tinos Bold'
 
-const capRatio: Record<Face, number> = {
+export const capRatio: Record<Face, number> = {
   Cinzel: .7, 'Stardos Stencil': .694, Bengali: .75, 'Roboto Slab': .711, Cabin: .7,
+  'Noto Sans': .714, Arimo: .716, 'Arimo Medium': .716, 'Tinos Bold': .662,
   'Archivo Narrow': .686, Barlow: .7, 'Barlow Condensed': .7, 'Gothic A1': .8,
   'Libre Baskerville': .77, DINish: .69, Overpass: .7, Tinos: .655, Japanese: .85, Chinese: .85,
 }

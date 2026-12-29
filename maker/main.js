@@ -1,6 +1,6 @@
-import { draw, letteringFor, loadFonts, measure, styleFor, toSVG } from '../dist/index.js'
+import { draw, formatPeriod, letteringFor, loadFonts, measure, sectionsFor, styleFor, toSVG } from '../dist/index.js'
 import { typefaces } from './typefaces.js'
-import { examples } from '../demo/signs.js'
+import { examples, regions } from '../demo/all.js'
 
 const street = document.querySelector('#street')
 const detail = document.querySelector('#detail')
@@ -8,6 +8,7 @@ const third = document.querySelector('#third')
 const samples = document.querySelector('#samples')
 const local = document.querySelector('#local select')
 const search = document.querySelector('#search')
+const region = document.querySelector('#region')
 const styles = document.querySelector('#styles')
 const canvas = document.querySelector('canvas')
 const message = document.querySelector('[role=alert]')
@@ -65,7 +66,7 @@ const fields = {
   liverpool: ['district', 'Postcode'],
   istanbul: ['district', 'District'],
   montreal: ['district', 'Borough'],
-  vancouver: ['district', 'Neighbourhood'],
+  'vancouver-blue': ['district', 'Neighbourhood'],
   'washington-dc': ['district', 'Quadrant'],
   seattle: ['district', 'Direction'],
   portland: ['district', 'Direction'],
@@ -94,6 +95,14 @@ const extraFields = {
   'vancouver-chinatown': ['block', 'Block'],
   'london-chinatown': ['district', 'Postcode district'],
   'london-banglatown': ['district', 'Postcode district'],
+}
+
+// Catalogued designs name their own fields: the first two have places, the rest follow.
+const formats = new Map(regions.flatMap(r => r.formats.map(f => [f.id, f])))
+for (const [id, format] of formats) {
+  const [first, next] = format.fields.map(f => [f.key, f.label])
+  if (first) fields[id] = first
+  if (next) extraFields[id] = next
 }
 
 let style
@@ -138,7 +147,7 @@ async function render() {
       }
     }
     document.querySelector('#lettering').textContent = `Preview font choices: ${[...lettering].join(' · ') || 'Drawn lettering'}`
-    document.querySelector('#reference').textContent = typefaces[style] ? `On the street: ${typefaces[style]}` : ''
+    describe(formats.get(style))
     canvas.setAttribute('aria-label', [sign.name, sign.name2, sign.name3, sign.name4, sign.block, sign.district].filter(Boolean).join(', '))
     canvas.hidden = false
     save.disabled = false
@@ -148,6 +157,24 @@ async function render() {
     canvas.hidden = true
     message.textContent = 'Could not draw this sign. Edit the name or try again.'
   }
+}
+
+const kinds = { drawing: 'Official drawing', photograph: 'Photograph', text: 'Written description only' }
+function describe(format) {
+  const reference = document.querySelector('#reference')
+  if (!format) {
+    reference.textContent = typefaces[style] ? `On the street: ${typefaces[style]}` : ''
+    return
+  }
+  const { evidence, period, observed, limitations, references } = format
+  const dates = period ? `, in use ${formatPeriod(period)}` : observed ? `, seen ${observed.join(' and ')}` : ''
+  reference.textContent = `Drawn from: ${kinds[evidence]}${dates}. ${limitations} Sources: `
+  references.forEach(({ title, url }, i) => {
+    const link = document.createElement('a')
+    link.href = url
+    link.textContent = title
+    reference.append(i ? ' · ' : '', link)
+  })
 }
 
 function select(id, sample) {
@@ -178,6 +205,7 @@ function select(id, sample) {
     save.before(label)
     additional.set(key, input)
   }
+  for (const { key, label } of formats.get(id)?.fields.slice(2) ?? []) add(key, label, sample?.[key])
   if (id === 'mumbai') add('district', 'English district', sample?.district)
   if (id === 'new-delhi') {
     add('name4', 'Urdu name', sample?.name4)
@@ -253,7 +281,33 @@ async function updateGrid() {
   }))
 }
 
+// A region shows its own designs by family, then what is documented but not drawn yet.
+const listed = regions.map(r => {
+  const parts = sectionsFor(r).map(({ label, summary, formats, gaps }) => {
+    const title = document.createElement('h2'), note = document.createElement('p'), missing = document.createElement('p')
+    title.textContent = label
+    note.textContent = summary ?? ''
+    missing.textContent = gaps.length ? `Not drawn yet: ${gaps.map(g => `${g.label}. ${g.note}`).join(' ')}` : ''
+    return { nodes: [title, note, ...formats.map(f => cards.find(c => c.id === f.id).label), missing], title, texts: [note, missing] }
+  })
+  return { ...r, parts }
+})
+for (const { id, name } of regions) region.add(new Option(name, id))
+region.onchange = () => {
+  const chosen = listed.find(r => r.id === region.value)
+  styles.replaceChildren(...chosen ? chosen.parts.flatMap(p => p.nodes) : cards.map(c => c.label))
+  const url = new URL(location)
+  if (chosen) url.searchParams.set('region', chosen.id)
+  else url.searchParams.delete('region')
+  history.replaceState(null, '', url)
+  search.oninput()
+}
+
 const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+const told = (id, query) => {
+  const format = formats.get(id)
+  return format && normalize([format.place, ...format.examples.flatMap(s => [s.name, s.name2 ?? ''])].join(' ')).includes(query)
+}
 search.oninput = () => {
   const query = normalize(search.value.trim())
   const match = styleFor({ city: search.value })
@@ -267,10 +321,14 @@ search.oninput = () => {
       card.preview.nextElementSibling.textContent = sample ? `${sample.city} (${city.split(' · ')[0]})` : city
       refresh = true
     }
-    label.hidden = !sample && id !== match && !normalize(city).includes(query) && !id.includes(query)
+    label.hidden = !sample && id !== match && !normalize(city).includes(query) && !id.includes(query) && !told(id, query)
   }
   if (refresh) updateGrid()
-  document.querySelector('#empty').hidden = cards.some(({ label }) => !label.hidden)
+  for (const { nodes, title, texts } of listed.find(r => r.id === region.value)?.parts ?? []) {
+    title.hidden = !nodes.some(n => n.localName === 'label' && !n.hidden)
+    for (const text of texts) text.hidden = title.hidden || !!query || !text.textContent
+  }
+  document.querySelector('#empty').hidden = cards.some(({ label }) => label.isConnected && !label.hidden)
 }
 samples.onchange = () => {
   if (!samples.checked && !street.value.trim()) street.value = street.placeholder
@@ -303,9 +361,14 @@ save.onclick = () => {
 }
 function showSelection() {
   const slug = location.hash.slice(1)
-  const card = cards.find(card => card.id === slug || card.choices.some(sign => sign.slug === slug)) ?? cards[0]
+  const start = listed.find(r => r.id === region.value)?.formats[0].id
+  const card = cards.find(card => card.id === slug || card.choices.some(sign => sign.slug === slug)) ??
+    cards.find(card => card.id === start) ?? cards[0]
   samples.checked = true
   choose(card, card.choices.find(sign => sign.slug === slug) ?? card.choices[0], true, false)
 }
 window.onhashchange = showSelection
+region.value = new URLSearchParams(location.search).get('region') ?? ''
+if (region.selectedIndex > 0) region.onchange()
+else region.value = ''
 showSelection()

@@ -1,6 +1,6 @@
 import { openSync } from 'fontkit'
 import { afterEach, expect, it, vi } from 'vitest'
-import { examples } from '../demo/signs.js'
+import { examples } from './examples.js'
 import { draw, fontsFor, loadFonts, loadTransitFonts, toSVG, transitFont } from '../src/index.ts'
 import { metrics, syllables } from '../src/advances.ts'
 import { generic } from '../src/world.ts'

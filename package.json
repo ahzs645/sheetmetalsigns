@@ -9,6 +9,14 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./bc": {
+      "types": "./dist/british-columbia.d.ts",
+      "import": "./dist/british-columbia.js"
+    },
+    "./roads": {
+      "types": "./dist/roads.d.ts",
+      "import": "./dist/roads.js"
+    },
     "./fonts/*": "./fonts/*"
   },
   "scripts": {
@@ -17,10 +25,14 @@
     "fonts": "python3 scripts/fonts.py",
     "demo": "npm run build && python3 -m http.server 8000 --bind 127.0.0.1",
     "maker": "npm run build && vite build maker --base ./ && cp -R fonts LICENSE maker/dist/",
+    "overlay": "npm run build && node scripts/overlay.mjs",
+    "overlay:roads": "npm run build && node scripts/road-overlay.mjs",
     "preview": "npm run maker && node scripts/preview.mjs"
   },
   "devDependencies": {
+    "@expo-google-fonts/noto-sans": "^0.4.2",
     "@fontsource/archivo-narrow": "^5.2.0",
+    "@fontsource/arimo": "^5.3.1",
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.2.0",
     "@fontsource/cabin": "^5.2.0",

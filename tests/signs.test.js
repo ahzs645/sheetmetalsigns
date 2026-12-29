@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { examples } from '../demo/signs.js'
+import { examples } from './examples.js'
 import { abbreviate, fontsFor, measure, styleFor, toSVG } from '../src/index.ts'
 import { historicLA, losAngeles, sanFrancisco } from '../src/america.ts'
 import { generic, hongKong, korea, tokyo } from '../src/world.ts'

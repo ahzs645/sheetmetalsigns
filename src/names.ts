@@ -66,6 +66,14 @@ const cities = {
   shanghai: ['上海', '上海市'], beijing: ['北京', '北京市'], macau: ['macao', '澳門', '澳门'],
   mumbai: ['bombay'], dubai: ['دبي'], jerusalem: ['ירושלים', 'القدس'],
   'buenos-aires': [], 'rio-de-janeiro': ['rio'], sydney: ['city of sydney', 'city of sydney council'], wellington: [], 'cape-town': ['kaapstad'],
+  // British Columbia: places first, then further designs, which are chosen by id.
+  kelowna: [], nanaimo: [], 'view-royal': [], surrey: ['surrey bc'], 'richmond-bc': [], kamloops: [],
+  'prince-george': [], 'north-vancouver-district': ['district of north vancouver'], 'west-vancouver': [],
+  'oak-bay': [], chilliwack: [], victoria: ['victoria bc'], ucluelet: [], 'ubc-okanagan': ['ubco'], 'ubc-vancouver': ['ubc'],
+  'bc-ministry': [], 'bc-ministry-overhead': [], 'bc-ministry-directions': [], 'bc-ministry-ahead': [],
+  'bc-ministry-ahead-directions': [], 'bc-structure': [], 'bc-river': [], 'bc-creek-1955': [], 'bc-town-1955': [],
+  'kelowna-oversize': [], 'kelowna-advance': [], 'kelowna-overhead': [], 'nanaimo-overhead': [], 'view-royal-private': [],
+  'vancouver-capitals': [], 'vancouver-pair': [], 'vancouver-blue': [], 'victoria-downtown': [],
 }
 type LocalStyle = keyof typeof cities
 export type StyleId = LocalStyle | 'generic'
@@ -102,6 +110,14 @@ const countries: Record<LocalStyle, string> = {
   singapore: 'sg', bangkok: 'th', taipei: 'tw', shanghai: 'cn', beijing: 'cn', macau: 'mo',
   mumbai: 'in', dubai: 'ae', jerusalem: 'il',
   'buenos-aires': 'ar', 'rio-de-janeiro': 'br', sydney: 'au', wellington: 'nz', 'cape-town': 'za',
+  kelowna: 'ca', nanaimo: 'ca', 'view-royal': 'ca', surrey: 'ca', 'richmond-bc': 'ca', kamloops: 'ca',
+  'prince-george': 'ca', 'north-vancouver-district': 'ca', 'west-vancouver': 'ca', 'oak-bay': 'ca',
+  chilliwack: 'ca', victoria: 'ca', ucluelet: 'ca', 'ubc-okanagan': 'ca', 'ubc-vancouver': 'ca',
+  'bc-ministry': 'ca', 'bc-ministry-overhead': 'ca', 'bc-ministry-directions': 'ca', 'bc-ministry-ahead': 'ca',
+  'bc-ministry-ahead-directions': 'ca', 'bc-structure': 'ca', 'bc-river': 'ca', 'bc-creek-1955': 'ca',
+  'bc-town-1955': 'ca', 'kelowna-oversize': 'ca', 'kelowna-advance': 'ca', 'kelowna-overhead': 'ca',
+  'nanaimo-overhead': 'ca', 'view-royal-private': 'ca', 'vancouver-capitals': 'ca', 'vancouver-pair': 'ca',
+  'vancouver-blue': 'ca', 'victoria-downtown': 'ca',
 }
 
 // South, west, north, east. These are lookup hints, not municipal boundaries.

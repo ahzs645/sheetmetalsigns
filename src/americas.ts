@@ -224,7 +224,8 @@ function montreal({ name, district }: Sign) {
   return d
 }
 
-function vancouver({ name, district }: Sign) {
+// The first Vancouver drawing here. No photograph of one was found, so the city now uses the black blade in bcTowns.ts.
+function vancouverBlue({ name, district }: Sign) {
   const main = label(name,'Overpass',36)
   const area = label(caps(district),'Archivo Narrow',13,.08)
   const w = Math.max(244,main.width+40,area.width+86)
@@ -443,7 +444,7 @@ function capeTown({ name }: Sign) {
 export const americas = {
   boston, philadelphia, 'washington-dc': washington, seattle, portland,
   'miami-beach': miamiBeach, 'beverly-hills': beverlyHills, 'santa-fe': santaFe, savannah,
-  toronto, 'toronto-legacy': torontoLegacy, montreal, vancouver, 'mexico-city': sign => ceramic(sign,true), havana,
+  toronto, 'toronto-legacy': torontoLegacy, montreal, 'vancouver-blue': vancouverBlue, 'mexico-city': sign => ceramic(sign,true), havana,
   'san-juan': sign => ceramic(sign,false), 'buenos-aires': buenosAires, 'rio-de-janeiro': rio,
   'rio-corner': rioCorner, 'sao-paulo': saoPaulo,
   sydney, wellington, 'cape-town': capeTown,
