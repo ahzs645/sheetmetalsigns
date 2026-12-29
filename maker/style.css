@@ -42,7 +42,11 @@ legend { font-size: clamp(20px, 4vw, 26px); letter-spacing: -.05em }
 .toolbar { display: flex; align-items: center; justify-content: space-between; margin: 14px 0; gap: 8px; font-size: 14px }
 .toolbar input { accent-color: #15543f; vertical-align: middle }
 #search { border: 1px solid #b7bcb3; padding: 10px; min-width: 0; width: 40%; max-width: 240px }
+#region { border: 1px solid #b7bcb3; border-radius: 10px; background: white; color: inherit; font: inherit; padding: 10px; min-width: 0; margin-left: auto }
 #warning:empty { display: none }
+#styles > h2, #styles > p { grid-column: 1 / -1; margin: 0 }
+#styles > h2 { margin-top: 18px; font-size: 18px; letter-spacing: -.03em }
+#styles > p { font-weight: 400; font-size: 14px; color: #586961; max-width: 75ch }
 #styles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px }
 #styles label { position: relative; cursor: pointer; min-width: 0 }
 #styles input { position: absolute; opacity: 0 }

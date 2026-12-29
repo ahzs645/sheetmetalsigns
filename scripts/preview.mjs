@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
-import { examples } from '../demo/signs.js'
+import { britishColumbia, sectionsFor } from '../dist/index.js'
+import { examples } from '../demo/all.js'
 
 const count = examples.reduce((total,[,,signs]) => total+signs.length,0)
-const browser = await chromium.launch({executablePath: chromium.executablePath()})
+const browser = await chromium.launch({executablePath: process.env.CHROMIUM || chromium.executablePath()})
 try {
   const page = await browser.newPage({viewport:{width:1380,height:950}})
   const errors = []
@@ -40,7 +41,7 @@ try {
   const painted = await page.evaluate(() => new Promise((resolve,reject) => {
     const source = `
       import { draw, loadFonts, measure } from 'http://localhost/dist/index.js'
-      import { examples } from 'http://localhost/demo/signs.js'
+      import { examples } from 'http://localhost/demo/all.js'
       const canvas = new OffscreenCanvas(720,360)
       const ctx = canvas.getContext('2d')
       let count = 0
@@ -132,6 +133,24 @@ try {
   assert.equal(await page.inputValue('#detail'),'Bashamichi')
   await page.locator('#local select').selectOption({index:2})
   assert.equal(await page.inputValue('#detail'),'Midōsuji')
+  assert.equal(await page.evaluate(() => document.body.scrollWidth),380)
+  await page.goto('http://localhost/signs/index.html?region=british-columbia')
+  await page.waitForSelector('#save:enabled')
+  const designs = sectionsFor(britishColumbia).flatMap(s => s.formats)
+  assert.equal(await page.locator('#styles label:visible').count(),designs.length)
+  assert.equal(await page.locator('#styles h2:visible').count(),britishColumbia.families.length)
+  await page.waitForFunction(n => document.querySelectorAll('#styles span > svg').length === n,designs.length)
+  await page.screenshot({path:'.pictures/british-columbia.png',fullPage:true})
+  await card('ubc-vancouver').click()
+  await page.waitForSelector('canvas[aria-label*="šxʷyəθəstəm"]')
+  assert.equal(await page.inputValue('#third'),'place for traditional instruction')
+  assert.equal(await page.getByLabel('Block',{exact:true}).inputValue(),'6200')
+  assert.match(await page.textContent('#reference'),/Photograph.*Noto Sans here/s)
+  await page.fill('#search','musqueamview')
+  assert.equal(await page.locator('#styles label:visible input').inputValue(),'vancouver-pair')
+  await page.fill('#search','')
+  await page.selectOption('#region','')
+  assert.equal(await page.locator('#styles label:visible').count(),cards)
   assert.equal(await page.evaluate(() => document.body.scrollWidth),380)
   await page.goto('http://localhost/signs/index.html#new-delhi')
   await page.waitForSelector('canvas[aria-label*="Akbar Road"]')

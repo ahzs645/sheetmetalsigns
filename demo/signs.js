@@ -140,7 +140,8 @@ export const examples = [
   ['toronto', 'Toronto', [{ name: 'Queen St W', district: 'Queen West', block: 250 }, { name: 'Yonge St' }]],
   ['toronto-legacy', 'Toronto · Legacy', [{ name: 'Queen St W' }, { name: 'Yonge St' }]],
   ['montreal', 'Montréal', [{ name: 'Rue Saint-Paul', district: 'Ville-Marie' }, { name: 'Rue Saint-Denis' }]],
-  ['vancouver', 'Vancouver', [{ name: 'Water Street', district: 'Gastown' }, { name: 'Granville Street' }]],
+  // Kept from before the photographs in the British Columbia catalogue were found. No sign like it is known.
+  ['vancouver-blue', 'Vancouver · Imagined', [{ name: 'Water Street', district: 'Gastown' }, { name: 'Granville Street' }]],
   ['mexico-city', 'Mexico City', [{ name: 'Calle de Madero' }, { name: 'Calle de Tacuba' }]],
   ['havana', 'Havana', [{ name: 'Obispo' }, { name: 'Malecón' }]],
   ['san-juan', 'San Juan', [{ name: 'Calle del Cristo' }, { name: 'Calle Fortaleza' }]],

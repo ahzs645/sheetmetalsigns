@@ -8,12 +8,18 @@ export type Measurement = {
 }
 export type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Size = { width: number; height: number } | { scale: number } | number
-type Run = ReturnType<typeof gothic> | TextRun
+/** Letters widened or narrowed after they are drawn, as sign shops do. 1 or nothing leaves them alone. */
+type Stretch = { stretch?: number }
+/** Words set in filled outlines, `scale` units to a drawing unit, y down from the cap line. */
+export type Outlined = {
+  kind: 'outlines'; name: string; width: number; cap: number; scale: number; glyphs: { d: string; x: number; y: number }[]
+} & Stretch
+type Run = ReturnType<typeof gothic> | (TextRun & Stretch) | Outlined
 type Paint = { color: string; stroke: number }
 type Item =
   | ({ kind: 'rect'; radius: number } & Box & Paint)
-  | ({ kind: 'path'; d: string; x: number; y: number; scale: number; clip?: Box } & Paint)
-  | (TextRun & { x: number; y: number; color: string; centered?: boolean })
+  | ({ kind: 'path'; d: string; x: number; y: number; scale: number; clip?: Box; lettering?: string } & Paint & Stretch)
+  | (TextRun & Stretch & { x: number; y: number; color: string; centered?: boolean })
 
 export function drawing(width: number, plateHeight: number, metres: number, top = 0, foot = 0) {
   return {
@@ -79,6 +85,13 @@ export function put(d: Drawing, run: Run, x: number, baseline: number,
     d.items.push({ ...run, x: x+run.overhang*run.scale, y: baseline-('rise' in run ? run.rise : 0), color })
     return
   }
+  if (run.kind === 'outlines') {
+    const { cap, scale, glyphs, stretch } = run
+    for (const g of glyphs) {
+      if (g.d) d.items.push({ kind: 'path', d: g.d, x: x+g.x*scale*(stretch ?? 1), y: baseline-cap+g.y*scale, scale, color, stroke: 0, lettering: run.name, stretch })
+    }
+    return
+  }
   const { cap, stroke } = run
   for (const g of run.glyphs) {
     if (!g.d) continue
@@ -126,7 +139,7 @@ export function paint(ctx: Context, d: Drawing, size: Size) {
         ctx.fillStyle = ctx.strokeStyle = item.color
         if (item.kind === 'text') {
           ctx.translate(item.x,item.y)
-          ctx.scale(item.scale,item.scale)
+          ctx.scale(item.scale*(item.stretch ?? 1),item.scale)
           setFont(ctx,item)
           if (item.centered) ctx.textAlign = 'center'
           ctx.fillText(item.value,0,0)
@@ -137,7 +150,7 @@ export function paint(ctx: Context, d: Drawing, size: Size) {
           shape.roundRect(item.x,item.y,item.width,item.height,item.radius)
         } else {
           ctx.translate(item.x,item.y)
-          ctx.scale(item.scale,item.scale)
+          ctx.scale(item.scale*(item.stretch ?? 1),item.scale)
           if (item.clip) {
             const { x, y, width, height } = item.clip
             const clip = new Path2D()
@@ -161,11 +174,13 @@ function escape(value: string) {
 
 const bounds = (b: Box) => `x="${num(b.x)}" y="${num(b.y)}" width="${num(b.width)}" height="${num(b.height)}"`
 
+const sizes = (i: { scale: number } & Stretch) => i.stretch ? `${num(i.scale*i.stretch)} ${i.scale}` : i.scale
+
 function svgItem(i: Item) {
   if (i.kind === 'text') {
     const direction = i.direction === 'rtl' ? ' direction="rtl"' : i.device ? ' direction="ltr"' : ''
     const anchor = i.centered ? ' text-anchor="middle"' : i.direction === 'rtl' ? ' text-anchor="end"' : ''
-    return `<text transform="translate(${num(i.x)} ${num(i.y)}) scale(${i.scale})" fill="${i.color}" font-family="${escape(i.family)}" font-size="${num(i.size)}" font-weight="${i.weight}" letter-spacing="${num(i.spacing)}" font-kerning="${i.device ? 'normal' : 'none'}"${direction}${anchor} text-rendering="geometricPrecision" xml:space="preserve">${escape(i.value)}</text>`
+    return `<text transform="translate(${num(i.x)} ${num(i.y)}) scale(${sizes(i)})" fill="${i.color}" font-family="${escape(i.family)}" font-size="${num(i.size)}" font-weight="${i.weight}" letter-spacing="${num(i.spacing)}" font-kerning="${i.device ? 'normal' : 'none'}"${direction}${anchor} text-rendering="geometricPrecision" xml:space="preserve">${escape(i.value)}</text>`
   }
   const paint = i.stroke ? `fill="none" stroke="${i.color}" stroke-width="${i.stroke}"` : `fill="${i.color}"`
   if (i.kind === 'rect') return `<rect ${bounds(i)} rx="${i.radius}" ${paint}/>`
@@ -174,7 +189,7 @@ function svgItem(i: Item) {
     const { x, y, width, height } = i.clip
     shape = `<svg ${bounds(i.clip)} viewBox="${[x,y,width,height].map(num).join(' ')}" overflow="hidden">${shape}</svg>`
   }
-  return `<g transform="translate(${num(i.x)} ${num(i.y)}) scale(${i.scale})">${shape}</g>`
+  return `<g transform="translate(${num(i.x)} ${num(i.y)}) scale(${sizes(i)})">${shape}</g>`
 }
 
 export function svg(d: Drawing) {

@@ -26,11 +26,12 @@
         <label hidden><span></span><input id="third" maxlength="60" autocomplete="off"></label>
         <button id="save" disabled>↓ Download PNG</button>
       </div>
-      <details><summary>Lettering</summary><p id="lettering"></p><p id="reference"></p></details>
+      <details><summary>Lettering and sources</summary><p id="lettering"></p><p id="reference"></p></details>
       <fieldset>
         <legend>Your street around the world</legend>
         <div class="toolbar">
           <label><input type="checkbox" id="samples" checked> Show local examples</label>
+          <select id="region" aria-label="Region"><option value="">Everywhere</option></select>
           <input type="search" id="search" aria-label="Filter by city" placeholder="Find a city">
         </div>
         <p id="empty" hidden>No cities match. Try another name.</p>

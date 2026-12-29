@@ -37,6 +37,11 @@ historical design. Its gray face and green marker strip are based on
 of a [temporary pedestrian wayfinding trial](https://tenjin.keizai.biz/headline/801/),
 not a citywide standard. Set `block` to a marker such as `#0` or leave it blank.
 
+[British Columbia](docs/british-columbia.md) has a catalogue: 33 provincial, city and Indigenous-language
+name signs drawn as data, each with its sources, its limits and, where possible, an overlap score against the original.
+Choose the region in the maker or add `?region=british-columbia` to its address.
+`vancouver` is now the black blade in photographs from 2011 to 2025; the earlier imagined design is `vancouver-blue`.
+
 The regional examples include [Brisbane's CBD blade](https://docs.brisbane.qld.gov.au/standard-drawings/v23-City-Plan/3000-series-Traffic-management/BSD-3102-C-Street-name-plate-setout-sign-code-G5-2.pdf),
 [Auckland's street-name blade](https://at.govt.nz/media/165098/1009-street-name-blade-design-all-other-cbd.pdf)
 and [Edmonton's quadrant signs](https://www.edmonton.ca/public-files/assets/document?path=PDF/Guidelines_for_Street_Identification_Signs.pdf).
