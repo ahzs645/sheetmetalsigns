@@ -1,6 +1,7 @@
 import { drawing, panel, polygon, put, rect, type Drawing, type Outlined, type Point } from './drawing.js'
 import { capRatio, coverage, label } from './fonts.js'
 import { capital as guideCapital, guide } from './guide.js'
+import { capital as plainCapital, plain } from './plain.js'
 import { capital as highwayCapital, highway } from './highway.js'
 import type { Sign } from './names.js'
 
@@ -128,6 +129,9 @@ export const alphabets = {
   'guide-middle': cut(guideCapital,guide.middle,'Guide'),
   'guide-wide': cut(guideCapital,guide.wide,'Guide'),
   'guide-extra': cut(guideCapital,guide.extra,'Guide'),
+  sans: cut(plainCapital,plain.sans,'Arimo'),
+  serif: cut(plainCapital,plain.serif,'Tinos'),
+  'serif-narrow': cut(plainCapital,plain.narrow,'Tinos'),
 }
 
 export type Drawn = keyof typeof alphabets

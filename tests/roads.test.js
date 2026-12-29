@@ -68,6 +68,41 @@ describe('British Columbia road signs', () => {
     for (const s of lettered) for (const l of s.lines) expect(l.tr ?? 0,`${s.id} ${l.t}`).toBeGreaterThanOrEqual(-.13)
   })
 
+  it('stands every pictogram on its sign, and the school children in the middle of theirs', () => {
+    for (const s of all) for (const i of s.items) if ('s' in i) {
+      const { width, height } = symbols[i.s], h = i.at[2], w = h*width/height, a = (i.turn ?? 0)*Math.PI/180
+      const across = Math.abs(w*Math.cos(a))+Math.abs(h*Math.sin(a)), up = Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a))
+      expect(i.at[0]-across/2,`${s.id} ${i.s}`).toBeGreaterThan(0)
+      expect(i.at[0]+across/2,`${s.id} ${i.s}`).toBeLessThan(s.width)
+      expect(i.at[1]-up/2,`${s.id} ${i.s}`).toBeGreaterThan(0)
+      expect(i.at[1]+up/2,`${s.id} ${i.s}`).toBeLessThan(s.height)
+    }
+    const school = findRoadSign('PS-001')
+    expect(Math.abs(school.items.find(i => i.s === 'children').at[0]/school.width-.5)).toBeLessThan(.02)
+  })
+
+  it('lays a slash over what it forbids, with a gap beside it', () => {
+    const forbidding = all.filter(s => s.items.some(i => 'no' in i))
+    expect(forbidding.length).toBeGreaterThan(40)
+    for (const s of forbidding) {
+      const at = s.items.findIndex(i => 'no' in i), [x,y,r] = s.items[at].no
+      // Only what stands clear of the ring may be drawn after it.
+      for (const i of s.items.slice(at+1)) if ('s' in i) expect(Math.hypot(i.at[0]-x,i.at[1]-y),`${s.id} ${i.s}`).toBeGreaterThan(r)
+    }
+    const sign = findRoadSign('R-112-2'), without = { ...sign, items: sign.items.filter(i => !('no' in i)) }
+    const whites = s => roadSignSVG(s).split('#ffffff').length
+    expect(whites(sign)).toBe(whites(without)+2)
+  })
+
+  it('dashes the boxes where a sign takes its own shield, and slants what is slanted', () => {
+    const boxes = findRoadSign('G-007-4').items.filter(i => 'box' in i)
+    expect(boxes.length).toBe(3)
+    const plain = { ...findRoadSign('G-007-4'), items: findRoadSign('G-007-4').items.map(({ dash, ...i }) => i) }
+    expect(roadSignSVG(findRoadSign('G-007-4')).length).toBeGreaterThan(roadSignSVG(plain).length+1000)
+    const sign = findRoadSign('B-R-112'), upright = { ...sign, items: sign.items.map(({ slant, ...i }) => i) }
+    expect(roadSignSVG(sign)).not.toBe(roadSignSVG(upright))
+  })
+
   it('finds a sign by its number or by the number of one of its sizes', () => {
     expect(findRoadSign('R-001-u').items.some(i => i.t === 'STOP')).toBe(true)
     const [code] = all.flatMap(s => s.sizes.map(([c]) => c)).filter(c => !all.some(s => s.id === c))
@@ -86,7 +121,7 @@ describe('British Columbia road signs', () => {
   it('says where each pictogram comes from', () => {
     const used = new Set(all.flatMap(s => roadSymbols(s).map(({ name }) => name)))
     expect([...used].sort()).toEqual(Object.keys(symbols).sort())
-    for (const { from } of Object.values(symbols)) expect(from).toMatch(/^(Standard Highway Signs|2012 Supplement|drawn for this library)/)
+    for (const { from } of Object.values(symbols)) expect(from).toMatch(/^(Hand after )?(Standard Highway Signs|2012 Supplement|drawn for this library)/)
   })
 
   it('records an overlap and a place in the catalogue for each', () => {
