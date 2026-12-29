@@ -23,14 +23,14 @@ number, title or wording, fill in the fields and download SVG or PNG. `roads.htm
 
 A sign is a standard blank in its colours, with parts and lettering on it. Anything two signs share is named, not drawn again:
 
-- **Blanks**, in `src/roadBlanks.ts`: 29 of them, each with its corner radius and where its border stands. A border's corners
+- **Blanks**, in `src/roadBlanks.ts`: 30 of them, each with its corner radius and where its border stands. A border's corners
   share the blank's centres, so the band is even all the way round.
 - **Signs on signs.** 46 signs show another: the school sign on `PS-001-xxx` is `PS-001`, made smaller.
 - **Parts**, in `src/roadParts.ts`: 51 plain shapes, such as bends, forks, lozenges and tracks, and five kinds of arrow. Twenty
   outlines that only one sign has stay with that sign.
 - **Pictograms**, in `src/roadSymbols.ts`.
 - **Lettering**: one table of letter spacing for each face, in `src/roadSpacing.ts`. Lines of about the same size on a sign share a
-  height and a face where the catalogue's do. Of the 928 signs with lettering, 783 use one face and 113 use two.
+  height and a face where the catalogue's do. Of the 928 signs with lettering, 778 use one face and 116 use two.
 
 ## What was measured and what was not
 
@@ -39,13 +39,14 @@ repository and its pictograms were not traced.
 
 - **Measured from the catalogue:** sizes, borders, colours, wording, where each line stands, and plain geometry such as arrows,
   lane lines, circles, triangles, chevrons and checkers.
-- **Pictograms:** 51 come from the US Federal Highway Administration's Standard Highway Signs, which are in the public domain.
-  13 were drawn for this library: the bicycle rider, log truck, bus, car from above, charger, Wi-Fi waves, camera, snowy peak, cup,
-  knife, tent, ferry and light aircraft. They stand in for the ministry's, so the 270 or so signs that carry one differ from the
-  originals: the walking figure is the US one, a truck may have another cab. `roadSymbols(sign)` names each and its source.
+- **Pictograms:** 40 come from the US Federal Highway Administration's Standard Highway Signs, which are in the public domain.
+  28 were drawn for this library from plain shapes, such as the trucks, the car on rails, the golf cart and the charger, and the hand
+  on the push button is half and half. Each shows what the original shows, facing the same way, in the same place and at the same size,
+  but the drawing is another: the walking figure is the US one, a truck may have another cab. That goes for the 275 signs that carry
+  one. `roadSymbols(sign)` names each and its source.
 - **Lettering:** Highway Gothic from the public-domain US chart, or our own Guide alphabet where the ministry uses Clearview,
-  a licensed typeface. Each group of lines takes the nearest of ten faces, spaced to the measured length but never stretched. The
-  ministry's strokes are often a little heavier.
+  a licensed typeface. Each group of lines takes the nearest face, spaced to the measured length but never stretched. The ministry's
+  strokes are often a little heavier. A few signs are lettered in Helvetica or Times: those use Arimo and Tinos, from `src/plain.ts`.
 - **Fields:** letters the catalogue shows hollow, for a speed, a distance or a name to be filled in, are drawn solid and can be
   replaced. Other wording is centred where the example stood and is not checked for fit.
 
@@ -61,20 +62,20 @@ Overlap is shared ink of the same colour over all the ink on either side, with n
 
 | Section | Signs | Lowest tenth | Median | Highest tenth |
 | --- | --- | --- | --- | --- |
-| Regulatory | 267 | 0.52 | 0.67 | 0.85 |
-| Warning | 179 | 0.50 | 0.80 | 0.93 |
-| Construction | 226 | 0.61 | 0.89 | 0.94 |
-| Guide | 97 | 0.43 | 0.63 | 0.79 |
-| Information | 192 | 0.44 | 0.63 | 0.79 |
-| Service and attraction | 120 | 0.40 | 0.52 | 0.67 |
-| Parking and stopping | 46 | 0.62 | 0.73 | 0.79 |
-| Pedestrian and school | 49 | 0.50 | 0.66 | 0.74 |
-| Bicycle | 69 | 0.40 | 0.65 | 0.80 |
+| Regulatory | 267 | 0.53 | 0.68 | 0.86 |
+| Warning | 179 | 0.50 | 0.82 | 0.93 |
+| Construction | 226 | 0.61 | 0.90 | 0.94 |
+| Guide | 97 | 0.42 | 0.66 | 0.79 |
+| Information | 192 | 0.45 | 0.64 | 0.80 |
+| Service and attraction | 120 | 0.40 | 0.54 | 0.68 |
+| Parking and stopping | 46 | 0.62 | 0.74 | 0.80 |
+| Pedestrian and school | 49 | 0.55 | 0.69 | 0.78 |
+| Bicycle | 69 | 0.42 | 0.67 | 0.80 |
 | Roundabout | 11 | 0.62 | 0.79 | 0.90 |
-| Commercial vehicle | 6 | 0.70 | 0.73 | 0.79 |
+| Commercial vehicle | 6 | 0.70 | 0.74 | 0.82 |
 | Circle routes | 21 | 0.33 | 0.40 | 0.49 |
-| Wine routes | 12 | 0.36 | 0.40 | 0.58 |
-| All | 1295 | 0.45 | 0.67 | 0.92 |
+| Wine routes | 12 | 0.36 | 0.45 | 0.60 |
+| All | 1295 | 0.46 | 0.68 | 0.92 |
 
 An earlier version scored a median of 0.74. It moved single letters, stretched lines and traced outlines, sign by sign, to follow
 each picture, so the same thing came out differently from one sign to the next. Standard blanks, whole faces and shared parts give up
@@ -88,8 +89,19 @@ Reading the low scores:
 - A hollow field counts as a miss where it is drawn solid, as on every distance tab.
 - A stand-in pictogram shares little ink with the one it replaces: most of the service signs.
 
+One score for a whole sign hides a small thing in the wrong place: `PS-001` once had its children well off centre and still scored 0.61.
+So these were also measured one by one, on every sign that has them, and what was off was looked at and put right:
+
+- **Pictograms:** the box of each against the original's, which way it faces, and whether it shows the same thing.
+- **Slashes:** angle, width, the gap beside them, and that they lie over what they forbid.
+- **Lettering:** both ends of each line, its slant, and every line against every face.
+- **Borders:** thickness. The rest: colours, and any part of the original with nothing in its place.
+
 Signs of arrows and geometry often pass 0.90. The drawings were also compared with their pictures by eye, on contact sheets, and the
 wording read through, so a small slip may remain. The score of each is `overlap` on the sign.
+
+Wikipedia's [Road signs in Canada](https://en.wikipedia.org/wiki/Road_signs_in_Canada) shows about 54 of these signs. The Wikimedia Commons
+files we read about name the ministry's own page as their source, so they are not a second opinion and were not measured against.
 
 ## Not drawn
 

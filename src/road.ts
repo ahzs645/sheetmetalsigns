@@ -12,7 +12,7 @@ import { symbols } from './roadSymbols.js'
  */
 export const roadColors = {
   white: '#ffffff', black: '#1a1716', red: '#e8182d', yellow: '#fff000', orange: '#f47d2a', green: '#007a67',
-  blue: '#0056a4', violet: '#3a3c98', brown: '#aa7837', amber: '#fcbe32', pale: '#c4c4c4', lime: '#19a04b', wine: '#bb312f',
+  blue: '#0056a4', violet: '#3a3c98', brown: '#aa7837', amber: '#fcbe32', navy: '#0a2b71', pale: '#c4c4c4', lime: '#19a04b', wine: '#bb312f',
 }
 export type RoadColor = keyof typeof roadColors
 
@@ -23,6 +23,8 @@ export type RoadText = {
   k: RoadColor
   /** Space added after each letter, and the width of a space, in cap heights. */
   tr?: number; sp?: number
+  /** How far the letters lean over, in cap heights. */
+  slant?: number
   /** The field this wording belongs to, for signs ordered with their own number, distance or name. */
   v?: string
 }
@@ -36,14 +38,18 @@ export type RoadMark =
   /** A disc, or a ring when `t` gives its thickness. */
   | { k: RoadColor; o: readonly [x: number, y: number, radius: number]; t?: number }
   | { k: RoadColor; bar: readonly [x: number, y: number, length: number, width: number, degrees: number] }
-  /** The red ring and slash. `lean` turns the slash to rise to the right. */
-  | { no: readonly [x: number, y: number, radius: number]; lean?: 1 }
+  /** The red ring and slash, over what it forbids. The slash falls to the right at 45 degrees, or at `slash`, and is a fifth
+   *  of the radius wide, or `wide` of it. A line of the sign's field parts them from what they cross. */
+  | { no: readonly [x: number, y: number, radius: number]; slash?: number; wide?: number }
+  /** An outlined box, `t` thick: where a sign's own shield, name or number goes. */
+  | { k: RoadColor; box: readonly [x: number, y: number, width: number, height: number]; t: number; dash?: 1 }
   | { k: RoadColor; arrow: readonly [x: number, y: number, tipX: number, tipY: number]; w: number; kind?: RoadArrow; both?: 1 }
   /** A pictogram, or a plain shape from the parts. */
   | { k: RoadColor; s: string; at: RoadPlace; flip?: 1; turn?: number }
   | { k: RoadColor; p: string; at: RoadPlace; flip?: 1; turn?: number }
-  /** Another sign of the catalogue, shown on this one. The third number is its width. `v` makes its wording a field of this sign. */
-  | { sign: string; at: readonly [x: number, y: number, width: number]; v?: string }
+  /** Another sign of the catalogue, shown on this one. The third number is its width. `v` makes its wording a field of this
+   *  sign, and `trim` leaves off the margin outside its border. */
+  | { sign: string; at: readonly [x: number, y: number, width: number]; v?: string; trim?: 1 }
   /** A blank of its own on this sign, or beside another. `scale` shows its corners and border smaller than made. */
   | { blank: RoadBlankName; colors: RoadColors; at: readonly [x: number, y: number, width: number, height?: number, scale?: number] }
 export type RoadColors = readonly [field: RoadColor, border?: RoadColor]
@@ -108,7 +114,8 @@ function letters(item: RoadText, words: string): Outlined | undefined {
     if (!glyph) return
     const [before,after] = spacing[ch] ?? [0,0]
     x += before*capital/100
-    glyphs.push({ d: glyph[1], x, y: raised ? -capital*.78 : 0 })
+    const lean = item.slant ?? 0, outline = lean ? glyph[1].replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,a,b) => `${Math.round(+a+lean*(capital/2-b))} ${b}`) : glyph[1]
+    glyphs.push({ d: outline, x, y: raised ? -capital*.78 : 0 })
     x += glyph[0]+after*capital/100+track
   }
   return { kind: 'outlines', name, width: (x-track)*scale, cap: item.cap, scale, glyphs }
@@ -124,26 +131,30 @@ function lay(d: Drawing, from: Drawing, x: number, y: number, scale: number) {
   }
 }
 
-function blank(d: Drawing, name: RoadBlankName, [field,border = field]: RoadColors, width: number, height: number) {
+function blank(d: Drawing, name: RoadBlankName, [field,border = field]: RoadColors, width: number, height: number, trim = false) {
   if (name === 'set') return
   const made: RoadBlank = roadBlanks[name], { edge, line } = made
   const layer = (inset: number, color: RoadColor, metal = false) => polygon(d,outlineOf(made,width,height,inset),roadColors[color],metal)
-  layer(0,edge ? border : field,true)
+  layer(trim && line ? line[0] : 0,edge || trim && line ? border : field,true)
   if (edge) layer(edge,field)
   if (line) { layer(line[0],border); layer(line[0]+line[1],field) }
 }
 
 function mark(d: Drawing, sign: RoadSign, item: RoadMark, values: Record<string, string>, find: Find) {
   if ('no' in item) {
-    const [x,y,radius] = item.no, width = radius*.2
-    rect(d,x-radius+width/2,y-radius+width/2,2*radius-width,2*radius-width,radius-width/2,roadColors.red,width)
-    mark(d,sign,{ k: 'red', bar: [x,y,2*radius-width,width,item.lean ? -45 : 45] },values,find)
+    const [x,y,radius] = item.no, width = radius*.2, slash = radius*(item.wide ?? .2), gap = radius*.05, field = roadColors[sign.colors[0]]
+    const ring = (w: number, color: string) => rect(d,x-radius+width/2,y-radius+width/2,2*radius-width,2*radius-width,radius-width/2,color,w)
+    const bar = (w: number, k: RoadColor) => mark(d,sign,{ k, bar: [x,y,2*radius-width,w,item.slash ?? 45] },values,find)
+    ring(width+gap,field)
+    bar(slash+gap,sign.colors[0])
+    ring(width,roadColors.red)
+    bar(slash,'red')
   } else if ('sign' in item) {
     const other = find(item.sign)
     if (!other) throw new RangeError(`${sign.id} shows ${item.sign}, which is not in the catalogue`)
     const [x,y,width] = item.at, scale = width/other.width
     const words = item.v && values[item.v]?.trim(), shown = words ? { ...other, items: other.items.map(i => 'f' in i ? { ...i, t: words } : i) } : other
-    lay(d,roadSign(shown,{},find),x-width/2,y-other.height*scale/2,scale)
+    lay(d,roadSign(shown,{},find,!!item.trim),x-width/2,y-other.height*scale/2,scale)
   } else if ('blank' in item) {
     const [x,y,width,height = width,scale = 1] = item.at
     const small = drawing(width/scale,height/scale,1)
@@ -163,6 +174,17 @@ function mark(d: Drawing, sign: RoadSign, item: RoadMark, values: Record<string,
     } else if ('o' in item) {
       const [x,y,radius] = item.o, r = item.t ? radius-item.t/2 : radius
       rect(d,x-r,y-r,2*r,2*r,r,color,item.t ?? 0)
+    } else if ('box' in item) {
+      const [x,y,w,h] = item.box, { t } = item
+      if (!item.dash) rect(d,x,y,w,h,0,color,t)
+      else for (const [length,place] of [
+        [w,(at: number, long: number) => [y,y+h].map(v => rect(d,x+at,v-t/2,long,t,0,color))],
+        [h,(at: number, long: number) => [x,x+w].map(v => rect(d,v-t/2,y+at,t,long,0,color))],
+      ] as const) {
+        // A dash at each end, and gaps of two thirds of a dash.
+        const count = Math.round(length/(t*5)+.4), long = length/(count+(count-1)*2/3)
+        for (let n = 0; n < count; n++) place(n*long*5/3,long)
+      }
     } else if ('bar' in item) {
       const [x,y,length,width,degrees] = item.bar, a = degrees*Math.PI/180
       const along: Point = [Math.cos(a)*length/2,Math.sin(a)*length/2], across: Point = [-Math.sin(a)*width/2,Math.cos(a)*width/2]
@@ -179,9 +201,9 @@ function mark(d: Drawing, sign: RoadSign, item: RoadMark, values: Record<string,
 }
 
 /** Values for the sign's fields; what is left out keeps the catalogue's example. */
-export function roadSign(sign: RoadSign, values: Record<string, string> = {}, find: Find = () => undefined): Drawing {
+export function roadSign(sign: RoadSign, values: Record<string, string> = {}, find: Find = () => undefined, trim = false): Drawing {
   const { width, height } = sign, d = drawing(width,height,height/1000)
-  blank(d,sign.blank,sign.colors,width,height)
+  blank(d,sign.blank,sign.colors,width,height,trim)
   for (const item of sign.items) {
     if (!('t' in item && 'f' in item)) { mark(d,sign,item as RoadMark,values,find); continue }
     const words = item.v && values[item.v]?.trim() || item.t, run = letters(item,words)

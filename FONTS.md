@@ -34,3 +34,6 @@ both the copyright notice above the license and the font's name records.
 | Noto Sans 600 | Version 2.015 | [@expo-google-fonts/noto-sans 0.4.2](https://www.npmjs.com/package/@expo-google-fonts/noto-sans/v/0.4.2) | [OFL 1.1](fonts/noto-sans-OFL.txt) | None | Latin, phonetic letters and combining marks; unhinted | 52,472 |
 | Daikonic Transit Sans 250–600 | Release 1.5.12 | [Daikonic](https://github.com/daikonic-org/transit-typeface/tree/e6b207f7d5293cecdfa1f0994ee2da0b1b779454/releases/1.5.12/sans/WOFF2) | [OFL 1.1](fonts/DaikonicTransitSans-OFL.txt), [NOTICE](fonts/DaikonicTransitSans-NOTICE.txt) | Railway | upright variable, unchanged | 70,416 |
 | MetroSong TC 600 | 2.003-H1 | [MetroSong](https://github.com/hekuo5310/MetroSong/blob/557149fe6073bdefd5ac8997a66ca115c5635016/fonts/MetroSongTC-Medium.ttf) | [OFL 1.1](fonts/MetroSong-OFL.txt) | None | WOFF2 compression only | 4,046,008 |
+
+`src/plain.ts` holds outlines of Arimo 700 and Tinos 700 for the British Columbia road signs, built by `python3 scripts/plain.py`
+under the same OFL 1.1. The figure 1 of the sans is our own, and `serif-narrow` is Tinos at two thirds of its width.
