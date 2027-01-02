@@ -17,7 +17,7 @@ street signs can list both the same way. `fields` names the editable parts of ea
 `sheetmetalsigns/bc` has the same catalogue and functions with British Columbia's designs alone, for a page that
 shows no other place: 93 KB compressed, against 129 KB for every city.
 
-Stop, warning, construction and other traffic signs are in [their own catalogue](british-columbia-road-signs.md).
+Stop, warning, construction and other traffic signs are in [SignForge](https://github.com/ahzs645/signforge).
 
 ## Adding a sign
 

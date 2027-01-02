@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { britishColumbia, sectionsFor } from '../dist/index.js'
-import { findRoadSign, roadSections } from '../dist/roads.js'
 import { examples } from '../demo/all.js'
 
 const count = examples.reduce((total,[,,signs]) => total+signs.length,0)
@@ -163,37 +162,8 @@ try {
   await page.click('#save')
   assert.equal((await download).suggestedFilename(),'new-delhi-sign.png')
   assert.equal(await page.evaluate(() => document.body.scrollWidth),380)
-  await page.goto('http://localhost/signs/roads.html#R-001-u')
-  await page.waitForSelector('#preview svg')
-  const roads = roadSections.flatMap(s => s.signs)
-  assert.equal(await page.locator('#signs button:visible').count(),roads.length)
-  assert.match(await page.textContent('#title'),/^R-001-u/)
-  assert.equal(await page.evaluate(() => document.body.scrollWidth),380)
-  await page.fill('#search','kamloops')
-  await page.locator('#signs button:visible').first().click()
-  const before = await page.innerHTML('#preview')
-  await page.locator('.fields input').first().fill('MERRITT')
-  assert.notEqual(await page.innerHTML('#preview'),before)
-  await page.locator('.fields input').first().fill('漢')
-  assert.match(await page.textContent('[role=alert]'),/no letters/)
-  assert(await page.isDisabled('#png'))
-  await page.locator('.fields input').first().fill('MERRITT')
-  for (const type of ['svg','png']) {
-    const saved = page.waitForEvent('download')
-    await page.click(`#${type}`)
-    assert.match((await saved).suggestedFilename(),new RegExp(`^[\\w-]+\\.${type}$`))
-  }
-  await page.fill('#search','')
-  await page.selectOption('#section','wine')
-  assert.equal(await page.locator('#signs button:visible').count(),roadSections.find(s => s.id === 'wine').signs.length)
-  await page.setViewportSize({width:1380,height:950})
-  const speed = roads.find(s => s.id !== 'R-001-u' && s.items.some(i => i.v === 'number'))
-  await page.goto(`http://localhost/signs/roads.html?section=regulatory#${encodeURIComponent(speed.id)}`)
-  await page.waitForFunction(() => document.querySelectorAll('#signs svg').length > 12)
-  assert.equal(findRoadSign(speed.id),speed)
-  await page.screenshot({path:'.pictures/roads.png'})
   assert.deepEqual(errors,[])
-  console.log(`${roads.length} road signs, and ${count} signs in SVG, Canvas and OffscreenCanvas. See .pictures/`)
+  console.log(`${count} signs in SVG, Canvas and OffscreenCanvas. See .pictures/`)
 } finally {
   await browser.close()
 }
