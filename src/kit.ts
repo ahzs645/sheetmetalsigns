@@ -118,7 +118,7 @@ const cut = (capital: number, alphabet: Record<string, [advance: number, outline
   ({ capital, alphabet, name })
 type Lettering = Outlined | (ReturnType<typeof label> & { stretch?: number })
 
-export const alphabets = {
+const alphabets = {
   'gothic-b': cut(highwayCapital,highway.b,'Highway Gothic'),
   'gothic-c': cut(highwayCapital,highway.c,'Highway Gothic'),
   'gothic-d': cut(highwayCapital,highway.d,'Highway Gothic'),
@@ -133,8 +133,6 @@ export const alphabets = {
   serif: cut(plainCapital,plain.serif,'Tinos'),
   'serif-narrow': cut(plainCapital,plain.narrow,'Tinos'),
 }
-
-export type Drawn = keyof typeof alphabets
 
 /** Drawn letters with their own spacing. `undefined` when the alphabet lacks one of the characters. */
 function outlines(text: string, face: keyof typeof alphabets, cap: number, track: number): Outlined | undefined {

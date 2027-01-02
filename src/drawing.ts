@@ -18,7 +18,7 @@ type Run = ReturnType<typeof gothic> | (TextRun & Stretch) | Outlined
 type Paint = { color: string; stroke: number }
 type Item =
   | ({ kind: 'rect'; radius: number } & Box & Paint)
-  | ({ kind: 'path'; d: string; x: number; y: number; scale: number; clip?: Box; lettering?: string; turn?: [degrees: number, x: number, y: number] } & Paint & Stretch)
+  | ({ kind: 'path'; d: string; x: number; y: number; scale: number; clip?: Box; lettering?: string } & Paint & Stretch)
   | (TextRun & Stretch & { x: number; y: number; color: string; centered?: boolean })
 
 export function drawing(width: number, plateHeight: number, metres: number, top = 0, foot = 0) {
@@ -151,12 +151,6 @@ export function paint(ctx: Context, d: Drawing, size: Size) {
         } else {
           ctx.translate(item.x,item.y)
           ctx.scale(item.scale*(item.stretch ?? 1),item.scale)
-          if (item.turn) {
-            const [degrees,x,y] = item.turn
-            ctx.translate(x,y)
-            ctx.rotate(degrees*Math.PI/180)
-            ctx.translate(-x,-y)
-          }
           if (item.clip) {
             const { x, y, width, height } = item.clip
             const clip = new Path2D()
@@ -195,8 +189,7 @@ function svgItem(i: Item) {
     const { x, y, width, height } = i.clip
     shape = `<svg ${bounds(i.clip)} viewBox="${[x,y,width,height].map(num).join(' ')}" overflow="hidden">${shape}</svg>`
   }
-  const turn = i.turn ? ` rotate(${i.turn.map(num).join(' ')})` : ''
-  return `<g transform="translate(${num(i.x)} ${num(i.y)}) scale(${sizes(i)})${turn}">${shape}</g>`
+  return `<g transform="translate(${num(i.x)} ${num(i.y)}) scale(${sizes(i)})">${shape}</g>`
 }
 
 export function svg(d: Drawing) {
